@@ -1,0 +1,6 @@
+{
+  "name": "SMA Arcade",
+  "description": "Free online browser gaming portal featuring built-in action arcade games, custom HTML5 game embeds, categorized discovery, and sponsor showcase. Developed by Syed Muneeb (SMA Technology).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
