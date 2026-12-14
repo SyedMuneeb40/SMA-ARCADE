@@ -1,7 +1,7 @@
 import fallbackBanner from "../assets/images/game_cover_gta_Simulator.jpg";
 import { Gamepad2, Play, Search } from "lucide-react";
-import { useState } from "react";
 import type { CategoryDTO, GameDTO } from "../types";
+import { useMemo, useState } from "react";
 
 interface PortalViewProps {
   categories: CategoryDTO[];
@@ -23,20 +23,28 @@ export default function PortalView({
   const [searchQuery, setSearchQuery] = useState("");
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
-  const featuredGame = games.find((g) => g.featured) || games[0] || null;
+  const featuredGame = useMemo(
+    () => games.find((g) => g.featured) || games[0] || null,
+    [games],
+  );
 
-  const filteredGames = games.filter((g) => {
-    const matchesCat =
-      activeCategorySlug === "all" || g.categorySlug === activeCategorySlug;
+  const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      g.title.toLowerCase().includes(q) ||
-      g.description.toLowerCase().includes(q) ||
-      (g.categoryName || "").toLowerCase().includes(q) ||
-      (g.seoKeywords || "").toLowerCase().includes(q);
-    return matchesCat && matchesSearch;
-  });
+
+    return games.filter((g) => {
+      const matchesCat =
+        activeCategorySlug === "all" || g.categorySlug === activeCategorySlug;
+
+      const matchesSearch =
+        !q ||
+        g.title.toLowerCase().includes(q) ||
+        g.description.toLowerCase().includes(q) ||
+        (g.categoryName || "").toLowerCase().includes(q) ||
+        (g.seoKeywords || "").toLowerCase().includes(q);
+
+      return matchesCat && matchesSearch;
+    });
+  }, [games, activeCategorySlug, searchQuery]);
 
   const activeCategoryObj = categories.find(
     (c) => c.slug === activeCategorySlug,
@@ -53,7 +61,10 @@ export default function PortalView({
           <div className="relative min-h-[320px] sm:min-h-[380px] flex items-end">
             <img
               src={featuredGame.thumbnailUrl || fallbackBanner}
-              alt="SMA Arcade Featured Action Showcase"
+              alt={`${featuredGame.title} featured game`}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-contain sm:object-cover"
             />
@@ -210,6 +221,8 @@ export default function PortalView({
                         <img
                           src={game.thumbnailUrl}
                           alt={game.title}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() =>
                             setBrokenImages((prev) => ({

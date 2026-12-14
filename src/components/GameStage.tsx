@@ -66,6 +66,7 @@ export default function GameStage({
             key={`${game.id}-${embedKey}`}
             src={game.embedUrl}
             title={game.title}
+            loading="eager"
             sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms"
             allow="fullscreen; gamepad; autoplay"
             className="w-full h-full border-0"
@@ -191,6 +192,8 @@ export default function GameStage({
                   <img
                     src={item.thumbnailUrl}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                   />

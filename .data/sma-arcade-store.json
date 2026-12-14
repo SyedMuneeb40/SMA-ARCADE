@@ -299,7 +299,7 @@
       "ctaLabel": "Explore Hardware",
       "priority": 3,
       "isActive": true,
-      "impressions": 1269,
+      "impressions": 1286,
       "clicks": 84,
       "createdAt": "2026-12-13T07:05:02.704Z"
     },
@@ -314,7 +314,7 @@
       "ctaLabel": "Portfolio",
       "priority": 1,
       "isActive": true,
-      "impressions": 13,
+      "impressions": 30,
       "clicks": 1,
       "createdAt": "2026-12-13T15:26:23.527Z"
     },
@@ -329,7 +329,7 @@
       "ctaLabel": "Visit Gig",
       "priority": 1,
       "isActive": true,
-      "impressions": 12,
+      "impressions": 29,
       "clicks": 0,
       "createdAt": "2026-12-13T15:41:03.960Z"
     }
