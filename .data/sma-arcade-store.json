@@ -1,13 +1,6 @@
 {
   "categories": [
     {
-      "id": "62307815-3567-42a4-b7d4-6c5bb3165ca6",
-      "name": "Action & Survival",
-      "slug": "action-survival",
-      "description": "High-stakes wasteland drives, zombie crushers, and vehicle upgrade challenges.",
-      "sortOrder": 1
-    },
-    {
       "id": "824b10cf-ac92-4f68-ba0c-2500a5a154e6",
       "name": "Run & Gun",
       "slug": "run-and-gun",
@@ -65,7 +58,7 @@
       "builtinKey": "",
       "embedUrl": "https://zv1y2i8p.play.gamezop.com/g/p7HOjYF4O",
       "thumbnailUrl": "/src/assets/images/game_cover_rampage_racer.avif",
-      "controlsHint": "WAD + MOUSE",
+      "controlsHint": "WASD + MOUSE",
       "featured": false,
       "isActive": true,
       "playCount": 0,

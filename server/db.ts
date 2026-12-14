@@ -10,7 +10,7 @@ import type {
   GameDTO,
   GameSourceType,
 } from "../src/types";
-import { SEED_ADS, SEED_CATEGORIES } from "./seed";
+import { SEED_CATEGORIES } from "./seed";
 
 // Mongoose Schemas for MongoDB Atlas MERN Persistence
 const CategorySchema = new Schema(
@@ -103,28 +103,10 @@ function createSeedLocalStore(): LocalStoreData {
     sortOrder: c.sortOrder,
   }));
 
-  const now = new Date().toISOString();
-
-  const ads: AdvertisementDTO[] = SEED_ADS.map((a) => ({
-    id: crypto.randomUUID(),
-    title: a.title,
-    sponsorName: a.sponsorName,
-    format: a.format,
-    mediaUrl: a.mediaUrl,
-    htmlSnippet: a.htmlSnippet,
-    targetUrl: a.targetUrl,
-    ctaLabel: a.ctaLabel,
-    priority: a.priority,
-    isActive: a.isActive,
-    impressions: a.impressions,
-    clicks: a.clicks,
-    createdAt: now,
-  }));
-
   return {
     categories,
     games: [],
-    ads,
+    ads: [],
     adminPasscodeHash: null,
   };
 }
@@ -172,12 +154,6 @@ async function seedMongoIfEmpty(): Promise<void> {
 
   if (catCount === 0) {
     await CategoryModel.insertMany(SEED_CATEGORIES);
-  }
-
-  const adCount = await AdvertisementModel.countDocuments();
-
-  if (adCount === 0) {
-    await AdvertisementModel.insertMany(SEED_ADS);
   }
 }
 
