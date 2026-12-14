@@ -10,7 +10,7 @@ import type {
   GameDTO,
   GameSourceType,
 } from "../src/types";
-import { SEED_ADS, SEED_CATEGORIES, SEED_GAMES } from "./seed";
+import { SEED_ADS, SEED_CATEGORIES } from "./seed";
 
 // Mongoose Schemas for MongoDB Atlas MERN Persistence
 const CategorySchema = new Schema(
@@ -95,7 +95,6 @@ let storageMode: "mongodb" | "local-fallback" = "local-fallback";
 let localStore: LocalStoreData | null = null;
 
 function createSeedLocalStore(): LocalStoreData {
-  const now = new Date().toISOString();
   const categories: CategoryDTO[] = SEED_CATEGORIES.map((c) => ({
     id: crypto.randomUUID(),
     name: c.name,
@@ -104,26 +103,7 @@ function createSeedLocalStore(): LocalStoreData {
     sortOrder: c.sortOrder,
   }));
 
-  const slugToId = new Map(categories.map((c) => [c.slug, c.id]));
-
-  const games: GameDTO[] = SEED_GAMES.map((g) => ({
-    id: crypto.randomUUID(),
-    title: g.title,
-    slug: g.slug,
-    categoryId: slugToId.get(g.categorySlug) || categories[0].id,
-    description: g.description,
-    sourceType: g.sourceType,
-    builtinKey: g.builtinKey || "",
-    embedUrl: g.embedUrl || "",
-    thumbnailUrl: g.thumbnailUrl,
-    controlsHint: g.controlsHint,
-    featured: g.featured,
-    isActive: g.isActive,
-    playCount: g.playCount,
-    seoKeywords: g.seoKeywords,
-    createdAt: now,
-    updatedAt: now,
-  }));
+  const now = new Date().toISOString();
 
   const ads: AdvertisementDTO[] = SEED_ADS.map((a) => ({
     id: crypto.randomUUID(),
@@ -141,7 +121,12 @@ function createSeedLocalStore(): LocalStoreData {
     createdAt: now,
   }));
 
-  return { categories, games, ads, adminPasscodeHash: null };
+  return {
+    categories,
+    games: [],
+    ads,
+    adminPasscodeHash: null,
+  };
 }
 
 function loadLocalStore(): LocalStoreData {
@@ -184,31 +169,13 @@ function saveLocalStore(data: LocalStoreData): void {
 
 async function seedMongoIfEmpty(): Promise<void> {
   const catCount = await CategoryModel.countDocuments();
+
   if (catCount === 0) {
-    const insertedCats = await CategoryModel.insertMany(SEED_CATEGORIES);
-    const slugToId = new Map<string, string>();
-    for (const c of insertedCats) {
-      slugToId.set(c.slug, String(c._id));
-    }
-    const gameDocs = SEED_GAMES.map((g) => ({
-      title: g.title,
-      slug: g.slug,
-      categoryId: slugToId.get(g.categorySlug) || insertedCats[0]._id,
-      description: g.description,
-      sourceType: g.sourceType,
-      builtinKey: g.builtinKey || "",
-      embedUrl: g.embedUrl || "",
-      thumbnailUrl: g.thumbnailUrl,
-      controlsHint: g.controlsHint,
-      featured: g.featured,
-      isActive: g.isActive,
-      playCount: g.playCount,
-      seoKeywords: g.seoKeywords,
-    }));
-    await GameModel.insertMany(gameDocs);
+    await CategoryModel.insertMany(SEED_CATEGORIES);
   }
 
   const adCount = await AdvertisementModel.countDocuments();
+
   if (adCount === 0) {
     await AdvertisementModel.insertMany(SEED_ADS);
   }
