@@ -1,7 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import crypto from 'node:crypto';
-import mongoose, { Schema } from 'mongoose';
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import mongoose, { Schema } from "mongoose";
 import type {
   AdFormat,
   AdvertisementDTO,
@@ -9,54 +9,58 @@ import type {
   CategoryDTO,
   GameDTO,
   GameSourceType,
-} from '../src/types';
-import { SEED_ADS, SEED_CATEGORIES, SEED_GAMES } from './seed';
+} from "../src/types";
+import { SEED_ADS, SEED_CATEGORIES, SEED_GAMES } from "./seed";
 
 // Mongoose Schemas for MongoDB Atlas MERN Persistence
 const CategorySchema = new Schema(
   {
     name: { type: String, required: true, maxlength: 60 },
     slug: { type: String, required: true, unique: true, maxlength: 80 },
-    description: { type: String, default: '', maxlength: 240 },
+    description: { type: String, default: "", maxlength: 240 },
     sortOrder: { type: Number, default: 10 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const GameSchema = new Schema(
   {
     title: { type: String, required: true, maxlength: 100 },
     slug: { type: String, required: true, unique: true, maxlength: 100 },
-    categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
+    categoryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+    },
     description: { type: String, required: true, maxlength: 1200 },
-    sourceType: { type: String, enum: ['builtin', 'embed'], required: true },
-    builtinKey: { type: String, default: '' },
-    embedUrl: { type: String, default: '', maxlength: 1000 },
+    sourceType: { type: String, enum: ["builtin", "embed"], required: true },
+    builtinKey: { type: String, default: "" },
+    embedUrl: { type: String, default: "", maxlength: 1000 },
     thumbnailUrl: { type: String, required: true, maxlength: 1000 },
-    controlsHint: { type: String, default: '', maxlength: 300 },
+    controlsHint: { type: String, default: "", maxlength: 300 },
     featured: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     playCount: { type: Number, default: 0 },
-    seoKeywords: { type: String, default: '', maxlength: 400 },
+    seoKeywords: { type: String, default: "", maxlength: 400 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const AdvertisementSchema = new Schema(
   {
     title: { type: String, required: true, maxlength: 100 },
-    sponsorName: { type: String, default: 'Sponsor', maxlength: 80 },
-    format: { type: String, enum: ['image', 'video', 'html'], required: true },
-    mediaUrl: { type: String, default: '', maxlength: 1000 },
-    htmlSnippet: { type: String, default: '', maxlength: 8000 },
-    targetUrl: { type: String, default: '', maxlength: 1000 },
-    ctaLabel: { type: String, default: 'Visit Sponsor', maxlength: 40 },
+    sponsorName: { type: String, default: "Sponsor", maxlength: 80 },
+    format: { type: String, enum: ["image", "video", "html"], required: true },
+    mediaUrl: { type: String, default: "", maxlength: 1000 },
+    htmlSnippet: { type: String, default: "", maxlength: 8000 },
+    targetUrl: { type: String, default: "", maxlength: 1000 },
+    ctaLabel: { type: String, default: "Visit Sponsor", maxlength: 40 },
     priority: { type: Number, default: 1 },
     isActive: { type: Boolean, default: true },
     impressions: { type: Number, default: 0 },
     clicks: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const AdminConfigSchema = new Schema(
@@ -64,16 +68,18 @@ const AdminConfigSchema = new Schema(
     key: { type: String, required: true, unique: true },
     passcodeHash: { type: String, required: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const CategoryModel =
-  mongoose.models.Category || mongoose.model('Category', CategorySchema);
-const GameModel = mongoose.models.Game || mongoose.model('Game', GameSchema);
+  mongoose.models.Category || mongoose.model("Category", CategorySchema);
+const GameModel = mongoose.models.Game || mongoose.model("Game", GameSchema);
 const AdvertisementModel =
-  mongoose.models.Advertisement || mongoose.model('Advertisement', AdvertisementSchema);
+  mongoose.models.Advertisement ||
+  mongoose.model("Advertisement", AdvertisementSchema);
 const AdminConfigModel =
-  mongoose.models.AdminConfig || mongoose.model('AdminConfig', AdminConfigSchema);
+  mongoose.models.AdminConfig ||
+  mongoose.model("AdminConfig", AdminConfigSchema);
 
 interface LocalStoreData {
   categories: CategoryDTO[];
@@ -82,10 +88,10 @@ interface LocalStoreData {
   adminPasscodeHash: string | null;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), '.data');
-const LOCAL_STORE_PATH = path.join(DATA_DIR, 'sma-arcade-store.json');
+const DATA_DIR = path.resolve(process.cwd(), ".data");
+const LOCAL_STORE_PATH = path.join(DATA_DIR, "sma-arcade-store.json");
 
-let storageMode: 'mongodb' | 'local-fallback' = 'local-fallback';
+let storageMode: "mongodb" | "local-fallback" = "local-fallback";
 let localStore: LocalStoreData | null = null;
 
 function createSeedLocalStore(): LocalStoreData {
@@ -107,8 +113,8 @@ function createSeedLocalStore(): LocalStoreData {
     categoryId: slugToId.get(g.categorySlug) || categories[0].id,
     description: g.description,
     sourceType: g.sourceType,
-    builtinKey: g.builtinKey || '',
-    embedUrl: g.embedUrl || '',
+    builtinKey: g.builtinKey || "",
+    embedUrl: g.embedUrl || "",
     thumbnailUrl: g.thumbnailUrl,
     controlsHint: g.controlsHint,
     featured: g.featured,
@@ -142,9 +148,13 @@ function loadLocalStore(): LocalStoreData {
   if (localStore) return localStore;
   try {
     if (fs.existsSync(LOCAL_STORE_PATH)) {
-      const raw = fs.readFileSync(LOCAL_STORE_PATH, 'utf8');
+      const raw = fs.readFileSync(LOCAL_STORE_PATH, "utf8");
       const parsed = JSON.parse(raw) as LocalStoreData;
-      if (Array.isArray(parsed.categories) && Array.isArray(parsed.games) && Array.isArray(parsed.ads)) {
+      if (
+        Array.isArray(parsed.categories) &&
+        Array.isArray(parsed.games) &&
+        Array.isArray(parsed.ads)
+      ) {
         localStore = parsed;
         return localStore;
       }
@@ -163,9 +173,12 @@ function saveLocalStore(data: LocalStoreData): void {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify(data, null, 2), 'utf8');
+    fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify(data, null, 2), "utf8");
   } catch (err) {
-    console.warn('Unable to write local fallback store to disk; keeping in-memory:', err);
+    console.warn(
+      "Unable to write local fallback store to disk; keeping in-memory:",
+      err,
+    );
   }
 }
 
@@ -183,8 +196,8 @@ async function seedMongoIfEmpty(): Promise<void> {
       categoryId: slugToId.get(g.categorySlug) || insertedCats[0]._id,
       description: g.description,
       sourceType: g.sourceType,
-      builtinKey: g.builtinKey || '',
-      embedUrl: g.embedUrl || '',
+      builtinKey: g.builtinKey || "",
+      embedUrl: g.embedUrl || "",
       thumbnailUrl: g.thumbnailUrl,
       controlsHint: g.controlsHint,
       featured: g.featured,
@@ -201,48 +214,84 @@ async function seedMongoIfEmpty(): Promise<void> {
   }
 }
 
-export async function initDatabase(): Promise<'mongodb' | 'local-fallback'> {
+export async function initDatabase(): Promise<"mongodb" | "local-fallback"> {
   const mongoUri = process.env.MONGODB_URI?.trim();
-  if (mongoUri) {
-    try {
-      await mongoose.connect(mongoUri, {
-        serverSelectionTimeoutMS: 6000,
-      });
-      await seedMongoIfEmpty();
-      storageMode = 'mongodb';
-      console.log('Connected to MongoDB Atlas successfully.');
-      return storageMode;
-    } catch (err) {
-      console.error('MongoDB Atlas connection failed; falling back to local store:', (err as Error).message);
+
+  // Production must ALWAYS use MongoDB.
+  const requireMongo =
+    process.env.NODE_ENV === "production" ||
+    process.env.REQUIRE_MONGODB === "true";
+
+  if (!mongoUri) {
+    if (requireMongo) {
+      throw new Error(
+        "MONGODB_URI is missing. Production cannot start without MongoDB.",
+      );
     }
-  } else {
-    console.log('MONGODB_URI not set; running with local persistent store until MongoDB Atlas URI is configured.');
+
+    console.warn("MONGODB_URI missing. Using local development storage.");
+    storageMode = "local-fallback";
+    loadLocalStore();
+    return storageMode;
   }
 
-  storageMode = 'local-fallback';
-  loadLocalStore();
-  return storageMode;
+  try {
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000,
+    });
+
+    // Seed only when the relevant collections are empty.
+    await seedMongoIfEmpty();
+
+    storageMode = "mongodb";
+
+    console.log("Connected to MongoDB Atlas successfully.");
+    console.log("Storage mode: MongoDB (persistent)");
+
+    return storageMode;
+  } catch (err) {
+    console.error("MongoDB connection failed:", (err as Error).message);
+
+    if (requireMongo) {
+      await mongoose.disconnect().catch(() => undefined);
+
+      throw new Error(
+        "Production startup aborted: MongoDB is unavailable. No local fallback will be used.",
+      );
+    }
+
+    console.warn("Using local development fallback.");
+
+    storageMode = "local-fallback";
+    loadLocalStore();
+
+    return storageMode;
+  }
 }
 
-export function getStorageMode(): 'mongodb' | 'local-fallback' {
+export function getStorageMode(): "mongodb" | "local-fallback" {
   return storageMode;
 }
 
 // --- Admin Config ---
 
 export async function getStoredAdminHash(): Promise<string | null> {
-  if (storageMode === 'mongodb') {
-    const doc = await AdminConfigModel.findOne({ key: 'primary-admin' }).lean();
-    return doc ? String((doc as { passcodeHash?: string }).passcodeHash || '') : null;
+  if (storageMode === "mongodb") {
+    const doc = await AdminConfigModel.findOne({ key: "primary-admin" }).lean();
+    return doc
+      ? String((doc as { passcodeHash?: string }).passcodeHash || "")
+      : null;
   }
   return loadLocalStore().adminPasscodeHash;
 }
 
-export async function setStoredAdminHashIfEmpty(passcodeHash: string): Promise<boolean> {
-  if (storageMode === 'mongodb') {
-    const existing = await AdminConfigModel.findOne({ key: 'primary-admin' });
+export async function setStoredAdminHashIfEmpty(
+  passcodeHash: string,
+): Promise<boolean> {
+  if (storageMode === "mongodb") {
+    const existing = await AdminConfigModel.findOne({ key: "primary-admin" });
     if (existing) return false;
-    await AdminConfigModel.create({ key: 'primary-admin', passcodeHash });
+    await AdminConfigModel.create({ key: "primary-admin", passcodeHash });
     return true;
   }
   const store = loadLocalStore();
@@ -255,10 +304,10 @@ export async function setStoredAdminHashIfEmpty(passcodeHash: string): Promise<b
 // --- Categories ---
 
 export async function listCategories(): Promise<CategoryDTO[]> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     const [cats, games] = await Promise.all([
       CategoryModel.find().sort({ sortOrder: 1, name: 1 }).lean(),
-      GameModel.find({ isActive: true }).select('categoryId').lean(),
+      GameModel.find({ isActive: true }).select("categoryId").lean(),
     ]);
     const counts = new Map<string, number>();
     for (const g of games) {
@@ -271,7 +320,7 @@ export async function listCategories(): Promise<CategoryDTO[]> {
         id,
         name: String(c.name),
         slug: String(c.slug),
-        description: String(c.description || ''),
+        description: String(c.description || ""),
         sortOrder: Number(c.sortOrder ?? 10),
         gameCount: counts.get(id) || 0,
       };
@@ -283,7 +332,8 @@ export async function listCategories(): Promise<CategoryDTO[]> {
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
     .map((c) => ({
       ...c,
-      gameCount: store.games.filter((g) => g.isActive && g.categoryId === c.id).length,
+      gameCount: store.games.filter((g) => g.isActive && g.categoryId === c.id)
+        .length,
     }));
 }
 
@@ -293,13 +343,13 @@ export async function createCategory(input: {
   description: string;
   sortOrder: number;
 }): Promise<CategoryDTO> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     const created = await CategoryModel.create(input);
     return {
       id: String(created._id),
       name: String(created.name),
       slug: String(created.slug),
-      description: String(created.description || ''),
+      description: String(created.description || ""),
       sortOrder: Number(created.sortOrder ?? 10),
       gameCount: 0,
     };
@@ -307,7 +357,7 @@ export async function createCategory(input: {
 
   const store = loadLocalStore();
   if (store.categories.some((c) => c.slug === input.slug)) {
-    throw new Error('A category with this slug already exists.');
+    throw new Error("A category with this slug already exists.");
   }
   const created: CategoryDTO = {
     id: crypto.randomUUID(),
@@ -324,17 +374,26 @@ export async function createCategory(input: {
 
 export async function updateCategory(
   id: string,
-  patch: Partial<{ name: string; slug: string; description: string; sortOrder: number }>
+  patch: Partial<{
+    name: string;
+    slug: string;
+    description: string;
+    sortOrder: number;
+  }>,
 ): Promise<CategoryDTO | null> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     if (!mongoose.isValidObjectId(id)) return null;
-    const updated = await CategoryModel.findByIdAndUpdate(id, { $set: patch }, { new: true }).lean();
+    const updated = await CategoryModel.findByIdAndUpdate(
+      id,
+      { $set: patch },
+      { new: true },
+    ).lean();
     if (!updated) return null;
     return {
       id: String(updated._id),
       name: String(updated.name),
       slug: String(updated.slug),
-      description: String(updated.description || ''),
+      description: String(updated.description || ""),
       sortOrder: Number(updated.sortOrder ?? 10),
     };
   }
@@ -347,12 +406,18 @@ export async function updateCategory(
   return store.categories[idx];
 }
 
-export async function deleteCategory(id: string): Promise<{ ok: boolean; reason?: string }> {
-  if (storageMode === 'mongodb') {
-    if (!mongoose.isValidObjectId(id)) return { ok: false, reason: 'Invalid category ID.' };
+export async function deleteCategory(
+  id: string,
+): Promise<{ ok: boolean; reason?: string }> {
+  if (storageMode === "mongodb") {
+    if (!mongoose.isValidObjectId(id))
+      return { ok: false, reason: "Invalid category ID." };
     const used = await GameModel.countDocuments({ categoryId: id });
     if (used > 0) {
-      return { ok: false, reason: 'Move or delete games in this category before removing it.' };
+      return {
+        ok: false,
+        reason: "Move or delete games in this category before removing it.",
+      };
     }
     const deleted = await CategoryModel.findByIdAndDelete(id);
     return { ok: Boolean(deleted) };
@@ -360,22 +425,30 @@ export async function deleteCategory(id: string): Promise<{ ok: boolean; reason?
 
   const store = loadLocalStore();
   if (store.games.some((g) => g.categoryId === id)) {
-    return { ok: false, reason: 'Move or delete games in this category before removing it.' };
+    return {
+      ok: false,
+      reason: "Move or delete games in this category before removing it.",
+    };
   }
   const before = store.categories.length;
   store.categories = store.categories.filter((c) => c.id !== id);
-  if (store.categories.length === before) return { ok: false, reason: 'Category not found.' };
+  if (store.categories.length === before)
+    return { ok: false, reason: "Category not found." };
   saveLocalStore(store);
   return { ok: true };
 }
 
 // --- Games ---
 
-export async function listGames(options: { includeInactive?: boolean } = {}): Promise<GameDTO[]> {
-  if (storageMode === 'mongodb') {
+export async function listGames(
+  options: { includeInactive?: boolean } = {},
+): Promise<GameDTO[]> {
+  if (storageMode === "mongodb") {
     const query = options.includeInactive ? {} : { isActive: true };
     const [games, cats] = await Promise.all([
-      GameModel.find(query).sort({ featured: -1, playCount: -1, createdAt: -1 }).lean(),
+      GameModel.find(query)
+        .sort({ featured: -1, playCount: -1, createdAt: -1 })
+        .lean(),
       CategoryModel.find().lean(),
     ]);
     const catMap = new Map(cats.map((c) => [String(c._id), c]));
@@ -386,18 +459,18 @@ export async function listGames(options: { includeInactive?: boolean } = {}): Pr
         title: String(g.title),
         slug: String(g.slug),
         categoryId: String(g.categoryId),
-        categoryName: cat ? String(cat.name) : 'Uncategorized',
-        categorySlug: cat ? String(cat.slug) : 'uncategorized',
+        categoryName: cat ? String(cat.name) : "Uncategorized",
+        categorySlug: cat ? String(cat.slug) : "uncategorized",
         description: String(g.description),
         sourceType: g.sourceType as GameSourceType,
-        builtinKey: (g.builtinKey || '') as BuiltinGameKey | '',
-        embedUrl: String(g.embedUrl || ''),
+        builtinKey: (g.builtinKey || "") as BuiltinGameKey | "",
+        embedUrl: String(g.embedUrl || ""),
         thumbnailUrl: String(g.thumbnailUrl),
-        controlsHint: String(g.controlsHint || ''),
+        controlsHint: String(g.controlsHint || ""),
         featured: Boolean(g.featured),
         isActive: Boolean(g.isActive),
         playCount: Number(g.playCount || 0),
-        seoKeywords: String(g.seoKeywords || ''),
+        seoKeywords: String(g.seoKeywords || ""),
         createdAt: new Date(g.createdAt as string | Date).toISOString(),
         updatedAt: new Date(g.updatedAt as string | Date).toISOString(),
       };
@@ -408,13 +481,16 @@ export async function listGames(options: { includeInactive?: boolean } = {}): Pr
   const catMap = new Map(store.categories.map((c) => [c.id, c]));
   return store.games
     .filter((g) => options.includeInactive || g.isActive)
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.playCount - a.playCount)
+    .sort(
+      (a, b) =>
+        Number(b.featured) - Number(a.featured) || b.playCount - a.playCount,
+    )
     .map((g) => {
       const cat = catMap.get(g.categoryId);
       return {
         ...g,
-        categoryName: cat?.name || 'Uncategorized',
-        categorySlug: cat?.slug || 'uncategorized',
+        categoryName: cat?.name || "Uncategorized",
+        categorySlug: cat?.slug || "uncategorized",
       };
     });
 }
@@ -425,7 +501,7 @@ export async function createGame(input: {
   categoryId: string;
   description: string;
   sourceType: GameSourceType;
-  builtinKey?: BuiltinGameKey | '';
+  builtinKey?: BuiltinGameKey | "";
   embedUrl?: string;
   thumbnailUrl: string;
   controlsHint: string;
@@ -433,7 +509,7 @@ export async function createGame(input: {
   isActive: boolean;
   seoKeywords: string;
 }): Promise<GameDTO> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     const created = await GameModel.create({
       ...input,
       playCount: 0,
@@ -444,18 +520,18 @@ export async function createGame(input: {
       title: String(created.title),
       slug: String(created.slug),
       categoryId: String(created.categoryId),
-      categoryName: cat ? String(cat.name) : 'Uncategorized',
-      categorySlug: cat ? String(cat.slug) : 'uncategorized',
+      categoryName: cat ? String(cat.name) : "Uncategorized",
+      categorySlug: cat ? String(cat.slug) : "uncategorized",
       description: String(created.description),
       sourceType: created.sourceType as GameSourceType,
-      builtinKey: (created.builtinKey || '') as BuiltinGameKey | '',
-      embedUrl: String(created.embedUrl || ''),
+      builtinKey: (created.builtinKey || "") as BuiltinGameKey | "",
+      embedUrl: String(created.embedUrl || ""),
       thumbnailUrl: String(created.thumbnailUrl),
-      controlsHint: String(created.controlsHint || ''),
+      controlsHint: String(created.controlsHint || ""),
       featured: Boolean(created.featured),
       isActive: Boolean(created.isActive),
       playCount: Number(created.playCount || 0),
-      seoKeywords: String(created.seoKeywords || ''),
+      seoKeywords: String(created.seoKeywords || ""),
       createdAt: new Date(created.createdAt).toISOString(),
       updatedAt: new Date(created.updatedAt).toISOString(),
     };
@@ -463,7 +539,7 @@ export async function createGame(input: {
 
   const store = loadLocalStore();
   if (store.games.some((g) => g.slug === input.slug)) {
-    throw new Error('A game with this slug already exists.');
+    throw new Error("A game with this slug already exists.");
   }
   const now = new Date().toISOString();
   const cat = store.categories.find((c) => c.id === input.categoryId);
@@ -472,12 +548,12 @@ export async function createGame(input: {
     title: input.title,
     slug: input.slug,
     categoryId: input.categoryId,
-    categoryName: cat?.name || 'Uncategorized',
-    categorySlug: cat?.slug || 'uncategorized',
+    categoryName: cat?.name || "Uncategorized",
+    categorySlug: cat?.slug || "uncategorized",
     description: input.description,
     sourceType: input.sourceType,
-    builtinKey: input.builtinKey || '',
-    embedUrl: input.embedUrl || '',
+    builtinKey: input.builtinKey || "",
+    embedUrl: input.embedUrl || "",
     thumbnailUrl: input.thumbnailUrl,
     controlsHint: input.controlsHint,
     featured: input.featured,
@@ -500,18 +576,22 @@ export async function updateGame(
     categoryId: string;
     description: string;
     sourceType: GameSourceType;
-    builtinKey: BuiltinGameKey | '';
+    builtinKey: BuiltinGameKey | "";
     embedUrl: string;
     thumbnailUrl: string;
     controlsHint: string;
     featured: boolean;
     isActive: boolean;
     seoKeywords: string;
-  }>
+  }>,
 ): Promise<GameDTO | null> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     if (!mongoose.isValidObjectId(id)) return null;
-    const updated = await GameModel.findByIdAndUpdate(id, { $set: patch }, { new: true }).lean();
+    const updated = await GameModel.findByIdAndUpdate(
+      id,
+      { $set: patch },
+      { new: true },
+    ).lean();
     if (!updated) return null;
     const cat = await CategoryModel.findById(updated.categoryId).lean();
     return {
@@ -519,18 +599,18 @@ export async function updateGame(
       title: String(updated.title),
       slug: String(updated.slug),
       categoryId: String(updated.categoryId),
-      categoryName: cat ? String(cat.name) : 'Uncategorized',
-      categorySlug: cat ? String(cat.slug) : 'uncategorized',
+      categoryName: cat ? String(cat.name) : "Uncategorized",
+      categorySlug: cat ? String(cat.slug) : "uncategorized",
       description: String(updated.description),
       sourceType: updated.sourceType as GameSourceType,
-      builtinKey: (updated.builtinKey || '') as BuiltinGameKey | '',
-      embedUrl: String(updated.embedUrl || ''),
+      builtinKey: (updated.builtinKey || "") as BuiltinGameKey | "",
+      embedUrl: String(updated.embedUrl || ""),
       thumbnailUrl: String(updated.thumbnailUrl),
-      controlsHint: String(updated.controlsHint || ''),
+      controlsHint: String(updated.controlsHint || ""),
       featured: Boolean(updated.featured),
       isActive: Boolean(updated.isActive),
       playCount: Number(updated.playCount || 0),
-      seoKeywords: String(updated.seoKeywords || ''),
+      seoKeywords: String(updated.seoKeywords || ""),
       createdAt: new Date(updated.createdAt as string | Date).toISOString(),
       updatedAt: new Date(updated.updatedAt as string | Date).toISOString(),
     };
@@ -545,15 +625,15 @@ export async function updateGame(
     updatedAt: new Date().toISOString(),
   };
   const cat = store.categories.find((c) => c.id === merged.categoryId);
-  merged.categoryName = cat?.name || 'Uncategorized';
-  merged.categorySlug = cat?.slug || 'uncategorized';
+  merged.categoryName = cat?.name || "Uncategorized";
+  merged.categorySlug = cat?.slug || "uncategorized";
   store.games[idx] = merged;
   saveLocalStore(store);
   return merged;
 }
 
 export async function deleteGame(id: string): Promise<boolean> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     if (!mongoose.isValidObjectId(id)) return false;
     const deleted = await GameModel.findByIdAndDelete(id);
     return Boolean(deleted);
@@ -566,21 +646,25 @@ export async function deleteGame(id: string): Promise<boolean> {
   return true;
 }
 
-export async function incrementGamePlayCount(slugOrId: string): Promise<number | null> {
-  if (storageMode === 'mongodb') {
+export async function incrementGamePlayCount(
+  slugOrId: string,
+): Promise<number | null> {
+  if (storageMode === "mongodb") {
     const query = mongoose.isValidObjectId(slugOrId)
       ? { $or: [{ _id: slugOrId }, { slug: slugOrId }] }
       : { slug: slugOrId };
     const updated = await GameModel.findOneAndUpdate(
       query,
       { $inc: { playCount: 1 } },
-      { new: true }
+      { new: true },
     ).lean();
     return updated ? Number(updated.playCount || 0) : null;
   }
 
   const store = loadLocalStore();
-  const game = store.games.find((g) => g.id === slugOrId || g.slug === slugOrId);
+  const game = store.games.find(
+    (g) => g.id === slugOrId || g.slug === slugOrId,
+  );
   if (!game) return null;
   game.playCount += 1;
   saveLocalStore(store);
@@ -589,19 +673,23 @@ export async function incrementGamePlayCount(slugOrId: string): Promise<number |
 
 // --- Advertisements ---
 
-export async function listAds(options: { includeInactive?: boolean } = {}): Promise<AdvertisementDTO[]> {
-  if (storageMode === 'mongodb') {
+export async function listAds(
+  options: { includeInactive?: boolean } = {},
+): Promise<AdvertisementDTO[]> {
+  if (storageMode === "mongodb") {
     const query = options.includeInactive ? {} : { isActive: true };
-    const docs = await AdvertisementModel.find(query).sort({ priority: 1, createdAt: -1 }).lean();
+    const docs = await AdvertisementModel.find(query)
+      .sort({ priority: 1, createdAt: -1 })
+      .lean();
     return docs.map((a) => ({
       id: String(a._id),
       title: String(a.title),
-      sponsorName: String(a.sponsorName || 'Sponsor'),
+      sponsorName: String(a.sponsorName || "Sponsor"),
       format: a.format as AdFormat,
-      mediaUrl: String(a.mediaUrl || ''),
-      htmlSnippet: String(a.htmlSnippet || ''),
-      targetUrl: String(a.targetUrl || ''),
-      ctaLabel: String(a.ctaLabel || 'Visit Sponsor'),
+      mediaUrl: String(a.mediaUrl || ""),
+      htmlSnippet: String(a.htmlSnippet || ""),
+      targetUrl: String(a.targetUrl || ""),
+      ctaLabel: String(a.ctaLabel || "Visit Sponsor"),
       priority: Number(a.priority || 1),
       isActive: Boolean(a.isActive),
       impressions: Number(a.impressions || 0),
@@ -627,7 +715,7 @@ export async function createAd(input: {
   priority: number;
   isActive: boolean;
 }): Promise<AdvertisementDTO> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     const created = await AdvertisementModel.create({
       ...input,
       impressions: 0,
@@ -636,12 +724,12 @@ export async function createAd(input: {
     return {
       id: String(created._id),
       title: String(created.title),
-      sponsorName: String(created.sponsorName || 'Sponsor'),
+      sponsorName: String(created.sponsorName || "Sponsor"),
       format: created.format as AdFormat,
-      mediaUrl: String(created.mediaUrl || ''),
-      htmlSnippet: String(created.htmlSnippet || ''),
-      targetUrl: String(created.targetUrl || ''),
-      ctaLabel: String(created.ctaLabel || 'Visit Sponsor'),
+      mediaUrl: String(created.mediaUrl || ""),
+      htmlSnippet: String(created.htmlSnippet || ""),
+      targetUrl: String(created.targetUrl || ""),
+      ctaLabel: String(created.ctaLabel || "Visit Sponsor"),
       priority: Number(created.priority || 1),
       isActive: Boolean(created.isActive),
       impressions: 0,
@@ -675,21 +763,25 @@ export async function updateAd(
     ctaLabel: string;
     priority: number;
     isActive: boolean;
-  }>
+  }>,
 ): Promise<AdvertisementDTO | null> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     if (!mongoose.isValidObjectId(id)) return null;
-    const updated = await AdvertisementModel.findByIdAndUpdate(id, { $set: patch }, { new: true }).lean();
+    const updated = await AdvertisementModel.findByIdAndUpdate(
+      id,
+      { $set: patch },
+      { new: true },
+    ).lean();
     if (!updated) return null;
     return {
       id: String(updated._id),
       title: String(updated.title),
-      sponsorName: String(updated.sponsorName || 'Sponsor'),
+      sponsorName: String(updated.sponsorName || "Sponsor"),
       format: updated.format as AdFormat,
-      mediaUrl: String(updated.mediaUrl || ''),
-      htmlSnippet: String(updated.htmlSnippet || ''),
-      targetUrl: String(updated.targetUrl || ''),
-      ctaLabel: String(updated.ctaLabel || 'Visit Sponsor'),
+      mediaUrl: String(updated.mediaUrl || ""),
+      htmlSnippet: String(updated.htmlSnippet || ""),
+      targetUrl: String(updated.targetUrl || ""),
+      ctaLabel: String(updated.ctaLabel || "Visit Sponsor"),
       priority: Number(updated.priority || 1),
       isActive: Boolean(updated.isActive),
       impressions: Number(updated.impressions || 0),
@@ -707,7 +799,7 @@ export async function updateAd(
 }
 
 export async function deleteAd(id: string): Promise<boolean> {
-  if (storageMode === 'mongodb') {
+  if (storageMode === "mongodb") {
     if (!mongoose.isValidObjectId(id)) return false;
     const deleted = await AdvertisementModel.findByIdAndDelete(id);
     return Boolean(deleted);
@@ -720,8 +812,11 @@ export async function deleteAd(id: string): Promise<boolean> {
   return true;
 }
 
-export async function trackAdMetric(id: string, metric: 'impressions' | 'clicks'): Promise<void> {
-  if (storageMode === 'mongodb') {
+export async function trackAdMetric(
+  id: string,
+  metric: "impressions" | "clicks",
+): Promise<void> {
+  if (storageMode === "mongodb") {
     if (!mongoose.isValidObjectId(id)) return;
     await AdvertisementModel.findByIdAndUpdate(id, { $inc: { [metric]: 1 } });
     return;
