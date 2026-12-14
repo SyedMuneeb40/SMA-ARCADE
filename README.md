@@ -6,6 +6,7 @@ A responsive, high-speed MERN-stack browser gaming portal where guests can immed
 
 > [!IMPORTANT]
 > **Confirmed Choices from Requirements Review**
+>
 > - **Visual Aesthetic**: Vibrant Retro-Modern Arcade (Dark & Electric) with deep obsidian surfaces, crisp high-contrast typography, and electric volt accents.
 > - **Database & Stack**: MERN architecture powered by MongoDB Atlas (`MONGODB_URI`) with Express, React, and Node.js.
 > - **Games Library**: Pre-loaded with four original built-in playable HTML5 Canvas games (Zombie Road Survival, Run-and-Gun Commando, Neon Drift Racer, Orbital Siege) alongside full admin support for embedding external HTML5 game URLs.
@@ -13,6 +14,7 @@ A responsive, high-speed MERN-stack browser gaming portal where guests can immed
 
 > [!NOTE]
 > **Environment Secrets Required for Full MongoDB Atlas & Admin Lock**
+>
 > - Once built, add your `MONGODB_URI` connection string (and optionally `ADMIN_PASSCODE`) in Settings → Secrets.
 > - To ensure the live preview works smoothly before `MONGODB_URI` is added, the Express backend will connect automatically to MongoDB Atlas whenever `MONGODB_URI` is provided and seamlessly fall back to a server-side persistent store with starter data when unconfigured. Similarly, if `ADMIN_PASSCODE` is not set in environment variables, the Admin Portal presents a one-time initial password setup form that hashes and locks your admin credentials on the server.
 
@@ -22,9 +24,9 @@ A responsive, high-speed MERN-stack browser gaming portal where guests can immed
 
 - **What It Does**: Delivers an instant-play online arcade portal where visitors jump straight into action, shooter, racing, and puzzle games with zero account friction, accompanied by a structured sponsorship/advertisement sidebar and an exclusive admin command center.
 - **Target Audience / Persona**:
-  - **Players (Guests)**: Casual and arcade gamers on desktop or mobile looking for fast-loading, full-featured browser games (like *Earn to Die* style upgrade survivors and *Metal Slug* style side-scrollers) without registration walls.
+  - **Players (Guests)**: Casual and arcade gamers on desktop or mobile looking for fast-loading, full-featured browser games (like _Earn to Die_ style upgrade survivors and _Metal Slug_ style side-scrollers) without registration walls.
   - **Administrator (Syed Muneeb / SMA Technology)**: Site owner managing game embeds, category taxonomy, SEO metadata, and active sidebar advertisements.
-- **Key Value**: Combines instant zero-login guest gameplay, deep AI and search engine discoverability (`robots.txt`, dynamic `sitemap.xml`, `llms.txt`, JSON-LD), and locked-down MERN content/ad management in one cohesive web application.
+- **Key Value**: Combines instant zero-login guest gameplay, strong search engine discoverability (`robots.txt`, dynamic `sitemap.xml`, `llms.txt`, JSON-LD), and locked-down MERN content/ad management in one cohesive web application.
 
 ---
 
@@ -45,13 +47,13 @@ A responsive, high-speed MERN-stack browser gaming portal where guests can immed
 
 - **Aesthetic Direction**: Vibrant Retro-Modern Arcade (Dark & Electric) — disciplined 60-30-10 balance that feels tactile and energetic without neon visual clutter or generic cyberpunk tropes.
 - **Color Palette & Mood**:
-  - *Canvas (60%)*: Deep Obsidian (`#0B0E14`) for distraction-free game focus.
-  - *Structural Surfaces (30%)*: Elevated Slate (`#131823` and `#1B2232`) with subtle hairline borders (`rgba(255,255,255,0.08)`) and crisp off-white body text (`#F1F5F9` / `#94A3B8`).
-  - *Accents (10%)*: Electric Volt Lime (`#B8FF2C`) reserved strictly for primary play actions and active focus states, paired with Signal Amber (`#FFB020`) and Alert Crimson (`#EF4444`) for in-game HUD meters.
+  - _Canvas (60%)_: Deep Obsidian (`#0B0E14`) for distraction-free game focus.
+  - _Structural Surfaces (30%)_: Elevated Slate (`#131823` and `#1B2232`) with subtle hairline borders (`rgba(255,255,255,0.08)`) and crisp off-white body text (`#F1F5F9` / `#94A3B8`).
+  - _Accents (10%)_: Electric Volt Lime (`#B8FF2C`) reserved strictly for primary play actions and active focus states, paired with Signal Amber (`#FFB020`) and Alert Crimson (`#EF4444`) for in-game HUD meters.
 - **Typography & Hierarchy**:
-  - *Display*: `Bricolage Grotesque` for punchy arcade headlines and game titles (`text-wrap: balance`).
-  - *Body & Controls*: `Plus Jakarta Sans` for crisp legibility across navigation, descriptions, and admin tables.
-  - *Scores & Telemetry*: `JetBrains Mono` with `tabular-nums` for live scores, play counts, and fuel/health gauges.
+  - _Display_: `Bricolage Grotesque` for punchy arcade headlines and game titles (`text-wrap: balance`).
+  - _Body & Controls_: `Plus Jakarta Sans` for crisp legibility across navigation, descriptions, and admin tables.
+  - _Scores & Telemetry_: `JetBrains Mono` with `tabular-nums` for live scores, play counts, and fuel/health gauges.
 - **Component Styling & Layout**:
   - Clean 3-zone top bar (`SMA Arcade` brand wordmark — concise category links — single primary CTA).
   - Unboxed card metadata separated by subtle typographic dots (`Action · Built-in · 1,240 plays`) instead of pill badges.
@@ -69,15 +71,15 @@ A responsive, high-speed MERN-stack browser gaming portal where guests can immed
 ## 3. Key Product Decisions & Trade-Offs
 
 - **Built-in Canvas Engines + Arbitrary Embeds**:
-  - *Chosen Approach*: Bundle four genuine, responsive HTML5 Canvas action games alongside a flexible external iframe embedder.
-  - *Why*: Guarantees instant, lag-free, high-fun gameplay on day one (matching *Earn to Die* and *Metal Slug* mechanics) while letting the admin scale the library indefinitely with third-party HTML5 game URLs.
-  - *Alternatives Considered*: Pure external links only, which risks broken third-party hosts or empty initial catalogs.
+  - _Chosen Approach_: Bundle four genuine, responsive HTML5 Canvas action games alongside a flexible external iframe embedder.
+  - _Why_: Guarantees instant, lag-free, high-fun gameplay on day one (matching _Earn to Die_ and _Metal Slug_ mechanics) while letting the admin scale the library indefinitely with third-party HTML5 game URLs.
+  - _Alternatives Considered_: Pure external links only, which risks broken third-party hosts or empty initial catalogs.
 - **Hybrid MongoDB Atlas Connection with Safe Local Fallback**:
-  - *Chosen Approach*: Use Mongoose models targeting `MONGODB_URI`, paired with an automatic server-side fallback store if `MONGODB_URI` is not yet configured.
-  - *Why*: Ensures true MERN MongoDB Atlas persistence once your connection string is supplied, while keeping the live preview immediately interactive during setup.
+  - _Chosen Approach_: Use Mongoose models targeting `MONGODB_URI`, paired with an automatic server-side fallback store if `MONGODB_URI` is not yet configured.
+  - _Why_: Ensures true MERN MongoDB Atlas persistence once your connection string is supplied, while keeping the live preview immediately interactive during setup.
 - **In-Memory Admin Session Tokens + Server-Side Hashing**:
-  - *Chosen Approach*: Issue HMAC-signed Bearer tokens stored strictly in React memory (never `localStorage`), backed by `crypto.scrypt` password verification and route-level middleware.
-  - *Why*: Protects admin endpoints from unauthorized access and prevents client-storage token theft while keeping guest gameplay completely unauthenticated.
+  - _Chosen Approach_: Issue HMAC-signed Bearer tokens stored strictly in React memory (never `localStorage`), backed by `crypto.scrypt` password verification and route-level middleware.
+  - _Why_: Protects admin endpoints from unauthorized access and prevents client-storage token theft while keeping guest gameplay completely unauthenticated.
 
 ---
 
@@ -143,4 +145,4 @@ A responsive, high-speed MERN-stack browser gaming portal where guests can immed
 
 - **Admin Isolation & Credential Hygiene**: Database secrets (`MONGODB_URI`) and `ADMIN_PASSCODE` remain strictly on the Node.js server via `process.env`; all admin mutations require a verified HMAC-signed Bearer token with rate-limited login and strict `http:`/`https:` URL validation (blocking `javascript:` or `data:` payloads and NoSQL operator injection).
 - **Iframe & Ad Sandboxing**: External embedded games and custom HTML/AdSense ads run inside restricted `<iframe>` sandboxes so third-party scripts cannot read parent window state or admin session memory.
-- **Search & AI Discoverability**: Express dynamically generates `/robots.txt` (permitting major search and AI crawlers like Googlebot, GPTBot, ClaudeBot, and PerplexityBot), `/sitemap.xml` (dynamically reflecting every active game and category), `/llms.txt` (concise machine-readable game catalog summary), and per-route OpenGraph + Schema.org `VideoGame` JSON-LD metadata.
+- **Search Engine Discoverability**: Express dynamically generates `/robots.txt` (permitting major search engine crawlers like Googlebot and Bingbot), `/sitemap.xml` (dynamically reflecting every active game and category), `/llms.txt` (concise machine-readable game catalog summary), and per-route OpenGraph + Schema.org `VideoGame` JSON-LD metadata.
