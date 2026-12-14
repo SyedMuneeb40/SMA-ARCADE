@@ -1,148 +1,437 @@
-# SMA Arcade — MERN Browser Gaming Portal
+# 🎮 SMA Arcade — MERN Stack Browser Gaming Platform
 
-A responsive, high-speed MERN-stack browser gaming portal where guests can immediately play built-in HTML5 action games and curated web embeds without logging in, while the administrator securely manages game embeds, categories, and multi-format sidebar advertisements.
+A modern, responsive, database-driven browser gaming platform built using the MERN stack. SMA Arcade allows visitors to discover and play curated HTML5 browser games without registration, while administrators manage games, categories, featured content, and advertisement placements through a dedicated admin dashboard.
 
-## User Review & Critical Decisions
-
-> [!IMPORTANT]
-> **Confirmed Choices from Requirements Review**
->
-> - **Visual Aesthetic**: Vibrant Retro-Modern Arcade (Dark & Electric) with deep obsidian surfaces, crisp high-contrast typography, and electric volt accents.
-> - **Database & Stack**: MERN architecture powered by MongoDB Atlas (`MONGODB_URI`) with Express, React, and Node.js.
-> - **Games Library**: Pre-loaded with four original built-in playable HTML5 Canvas games (Zombie Road Survival, Run-and-Gun Commando, Neon Drift Racer, Orbital Siege) alongside full admin support for embedding external HTML5 game URLs.
-> - **Advertisement Aside**: Dedicated right-hand `<aside>` rail supporting Image Banners, Video Ads, and Custom HTML / AdSense snippets.
-
-> [!NOTE]
-> **Environment Secrets Required for Full MongoDB Atlas & Admin Lock**
->
-> - Once built, add your `MONGODB_URI` connection string (and optionally `ADMIN_PASSCODE`) in Settings → Secrets.
-> - To ensure the live preview works smoothly before `MONGODB_URI` is added, the Express backend will connect automatically to MongoDB Atlas whenever `MONGODB_URI` is provided and seamlessly fall back to a server-side persistent store with starter data when unconfigured. Similarly, if `ADMIN_PASSCODE` is not set in environment variables, the Admin Portal presents a one-time initial password setup form that hashes and locks your admin credentials on the server.
+**Developed by Syed Muneeb | SMA Technology**
 
 ---
 
-## 1. Overview & Core Concept
+## 🌐 Project Overview
 
-- **What It Does**: Delivers an instant-play online arcade portal where visitors jump straight into action, shooter, racing, and puzzle games with zero account friction, accompanied by a structured sponsorship/advertisement sidebar and an exclusive admin command center.
-- **Target Audience / Persona**:
-  - **Players (Guests)**: Casual and arcade gamers on desktop or mobile looking for fast-loading, full-featured browser games (like _Earn to Die_ style upgrade survivors and _Metal Slug_ style side-scrollers) without registration walls.
-  - **Administrator (Syed Muneeb / SMA Technology)**: Site owner managing game embeds, category taxonomy, SEO metadata, and active sidebar advertisements.
-- **Key Value**: Combines instant zero-login guest gameplay, strong search engine discoverability (`robots.txt`, dynamic `sitemap.xml`, `llms.txt`, JSON-LD), and locked-down MERN content/ad management in one cohesive web application.
+SMA Arcade is designed to provide a smooth, accessible, and engaging browser gaming experience.
+
+Unlike static gaming websites, SMA Arcade uses a database-driven catalog and an administrative management system, allowing the platform owner to manage published games and content without modifying application source code for every catalog update.
+
+Visitors can browse games, search by title or genre, explore categories, and launch supported games directly in their browsers.
+
+The platform also includes a dedicated advertisement management system supporting multiple advertising formats.
+
+## ✨ Key Features
+
+### 🎮 Gaming Experience
+
+- Instant browser-based gameplay without user registration.
+- Responsive gaming interface for desktop and mobile.
+- Dedicated game-playing pages.
+- Fullscreen gameplay support.
+- Game reload functionality.
+- Direct game URL access.
+- Related game recommendations.
+- Searchable game catalog.
+- Category-based game filtering.
+- Featured game showcase.
+- Individual game descriptions and controls information.
+- Game play-count tracking.
+
+### 🗄️ Database & Persistence
+
+- MongoDB Atlas integration.
+- Mongoose-based database models.
+- Persistent storage for games, categories, and advertisements.
+- Database-driven game catalog.
+- Admin-managed game publishing.
+- Updates and deletions synchronized with database records.
+- Existing database games are preserved when the application starts.
+- Automatic demo-game seeding has been removed.
+
+**Important:** The platform does not depend on automatically populated demo games. Administrators manage the actual game catalog through the Admin Console.
+
+For local development, a server-side JSON fallback is available when MongoDB is not configured. Production deployment requires MongoDB connectivity.
+
+### 🔐 Admin Dashboard
+
+A dedicated administrative interface provides centralized content management.
+
+**Game Management**
+
+- Add new games.
+- Edit existing game information.
+- Manage game titles and descriptions.
+- Configure game embed URLs.
+- Manage thumbnails.
+- Assign categories.
+- Configure featured games.
+- Publish or unpublish games.
+- Manage SEO keywords and game metadata.
+
+**Category Management**
+
+- Create categories.
+- Update category names.
+- Edit descriptions.
+- Manage category ordering.
+
+**Advertisement Management**
+
+- Create and manage advertisements.
+- Configure advertisement formats.
+- Manage sponsor information.
+- Configure destination URLs.
+- Set advertisement priorities.
+- Enable or disable placements.
+- Track advertisement impressions and clicks.
+
+### 📢 Advertisement System
+
+SMA Arcade includes a dedicated sidebar advertisement rail.
+
+Supported formats:
+
+| Format | Description                      |
+| ------ | -------------------------------- |
+| Image  | Banner and promotional images    |
+| Video  | Video-based advertisements       |
+| HTML   | Custom HTML and AdSense snippets |
+
+Additional functionality:
+
+- Multiple advertisement placements.
+- Sponsor information and CTA buttons.
+- Advertisement priority management.
+- Impression tracking.
+- Click tracking.
+- Sandboxed custom HTML advertisement rendering.
+
+### 🔒 Security
+
+- Server-side administrator authentication.
+- Password hashing using Node.js cryptographic utilities.
+- HMAC-signed administrator session tokens.
+- Admin tokens maintained in React memory rather than localStorage.
+- Protected administrative API operations.
+- Login rate limiting.
+- HTTP/HTTPS URL validation.
+- Restricted iframe sandbox permissions.
+- Isolated third-party advertisement content.
+- Server-side handling of sensitive environment variables.
+
+### 🚀 SEO & Discoverability
+
+- Dynamic page titles.
+- Dynamic meta descriptions.
+- Open Graph metadata.
+- Twitter/X sharing metadata.
+- Schema.org structured data.
+- VideoGame JSON-LD for game pages.
+- WebApplication JSON-LD for the main portal.
+- Dynamic sitemap.xml.
+- robots.txt.
+- llms.txt.
+- Search-friendly game URLs.
 
 ---
 
-## 2. User Experience & Visual Design
+## 🛠️ Technology Stack
 
-### Key User Flows
+### Frontend
 
-1. **Guest Discovery & Instant Play**:
-   - Visitors land on the hero showcase highlighting the flagship playable game with an immediate **Play Now** action, followed by a single-row category filter bar and live search.
-   - Selecting any game transitions smoothly into the **Arcade Theater Stage** (`/play/:slug`) featuring a responsive 16:9 game viewport, keyboard/touch controls legend, Web Audio sound toggle, fullscreen mode, and quick-restart loop (`TITLE_MENU` → `PLAYING` → `PAUSED` → `GAME_OVER`).
-   - Throughout browsing and gameplay, the right-hand `<aside>` Advertisement Rail showcases active sponsor banners, looping promo videos, or sandboxed HTML/AdSense units.
-2. **Admin Authentication & Management**:
-   - Navigating to the discreet footer link opens the **Admin Access Gate** (`/admin`).
-   - First-time access either verifies the configured `ADMIN_PASSCODE` secret or guides the owner through claiming the one-time server-hashed admin password.
-   - Once verified, the Admin Dashboard provides three focused tabs: **Games & Embeds** (add custom iframe URLs or edit built-in games), **Categories** (create, rename, reorder), and **Aside Advertisements** (manage image, video, or custom HTML/AdSense placements and priority order).
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- Lucide React
 
-### Visual Identity & Theme
+### Backend
 
-- **Aesthetic Direction**: Vibrant Retro-Modern Arcade (Dark & Electric) — disciplined 60-30-10 balance that feels tactile and energetic without neon visual clutter or generic cyberpunk tropes.
-- **Color Palette & Mood**:
-  - _Canvas (60%)_: Deep Obsidian (`#0B0E14`) for distraction-free game focus.
-  - _Structural Surfaces (30%)_: Elevated Slate (`#131823` and `#1B2232`) with subtle hairline borders (`rgba(255,255,255,0.08)`) and crisp off-white body text (`#F1F5F9` / `#94A3B8`).
-  - _Accents (10%)_: Electric Volt Lime (`#B8FF2C`) reserved strictly for primary play actions and active focus states, paired with Signal Amber (`#FFB020`) and Alert Crimson (`#EF4444`) for in-game HUD meters.
-- **Typography & Hierarchy**:
-  - _Display_: `Bricolage Grotesque` for punchy arcade headlines and game titles (`text-wrap: balance`).
-  - _Body & Controls_: `Plus Jakarta Sans` for crisp legibility across navigation, descriptions, and admin tables.
-  - _Scores & Telemetry_: `JetBrains Mono` with `tabular-nums` for live scores, play counts, and fuel/health gauges.
-- **Component Styling & Layout**:
-  - Clean 3-zone top bar (`SMA Arcade` brand wordmark — concise category links — single primary CTA).
-  - Unboxed card metadata separated by subtle typographic dots (`Action · Built-in · 1,240 plays`) instead of pill badges.
-  - Desktop 1440px asymmetric layout pairing the main catalog/game stage (`~75%`) with the dedicated `<aside>` ad rail (`~25%`), gracefully stacking on mobile devices.
-  - Persistent footer displaying **"Developed by Syed Muneeb (SMA Technology)"** alongside sitemap and admin links.
+- Node.js
+- Express.js
+- TypeScript
+- RESTful APIs
 
-### Interactive Feedback & Motion
+### Database
 
-- Snappy `150ms–200ms` compositor-only transitions (`transform`, `opacity`) on card hover lifts, modal reveals, and tab switches.
-- Synthesized Web Audio API arcade sound effects for shots, collisions, upgrades, and UI clicks (with persistent mute toggle).
-- Complete loading skeletons, empty-category prompts, and graceful fallback visuals if any external embed or media URL fails to load.
+- MongoDB Atlas
+- Mongoose ODM
+
+### Additional Technologies
+
+- HTML5 Game Embedding
+- Sandboxed Iframes
+- Browser Fullscreen API
+- SEO & Structured Data
+- JSON-LD
+- Google Fonts
 
 ---
 
-## 3. Key Product Decisions & Trade-Offs
+## 🏗️ Application Architecture
 
-- **Built-in Canvas Engines + Arbitrary Embeds**:
-  - _Chosen Approach_: Bundle four genuine, responsive HTML5 Canvas action games alongside a flexible external iframe embedder.
-  - _Why_: Guarantees instant, lag-free, high-fun gameplay on day one (matching _Earn to Die_ and _Metal Slug_ mechanics) while letting the admin scale the library indefinitely with third-party HTML5 game URLs.
-  - _Alternatives Considered_: Pure external links only, which risks broken third-party hosts or empty initial catalogs.
-- **Hybrid MongoDB Atlas Connection with Safe Local Fallback**:
-  - _Chosen Approach_: Use Mongoose models targeting `MONGODB_URI`, paired with an automatic server-side fallback store if `MONGODB_URI` is not yet configured.
-  - _Why_: Ensures true MERN MongoDB Atlas persistence once your connection string is supplied, while keeping the live preview immediately interactive during setup.
-- **In-Memory Admin Session Tokens + Server-Side Hashing**:
-  - _Chosen Approach_: Issue HMAC-signed Bearer tokens stored strictly in React memory (never `localStorage`), backed by `crypto.scrypt` password verification and route-level middleware.
-  - _Why_: Protects admin endpoints from unauthorized access and prevents client-storage token theft while keeping guest gameplay completely unauthenticated.
-
----
-
-## 4. Technical Architecture & Data Strategy
-
-### Architecture & Component Diagram
+SMA Arcade follows a client-server architecture.
 
 ```text
-┌───────────────────────────────────────────────────────────────────────────┐
-│                         Browser Client (React SPA)                        │
-│  ┌──────────────────────┐  ┌──────────────────────┐  ┌─────────────────┐  │
-│  │ Public Arcade Portal │  │  Game Theater Stage  │  │  Admin Console  │  │
-│  │ • Hero & Search      │  │  • Built-in Canvas   │  │  • Auth Gate    │  │
-│  │ • Category Filter    │  │    Game Engines (x4) │  │  • Game Embeds  │  │
-│  │ • Game Grid          │  │  • Sandboxed Iframes │  │  • Categories   │  │
-│  │ • Footer Attribution │  │  • Touch/Key HUD     │  │  • Ad Manager   │  │
-│  └──────────┬───────────┘  └──────────┬───────────┘  └────────┬────────┘  │
-│             │                         │                       │           │
-│             └──────────────┬──────────┴───────────────────────┘           │
-│                            ▼                                              │
-│                 ┌─────────────────────┐                                   │
-│                 │  Aside Ad Rail      │                                   │
-│                 │  • Image / Video    │                                   │
-│                 │  • Sandboxed HTML   │                                   │
-│                 └──────────┬──────────┘                                   │
-└────────────────────────────┼──────────────────────────────────────────────┘
-                             │ REST JSON + Bearer Admin Auth
-                             ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                    Express + Node.js API Server                           │
-│  ┌────────────────────┐  ┌─────────────────────┐  ┌────────────────────┐  │
-│  │ Public & SEO       │  │ Auth & Validation   │  │ Admin CRUD Routes  │  │
-│  │ • GET games/cats   │  │ • Scrypt Hash Check │  │ • Games & Embeds   │  │
-│  │ • GET active ads   │  │ • Rate Limiter      │  │ • Categories       │  │
-│  │ • /robots.txt      │  │ • URL / NoSQL Guard │  │ • Aside Ads        │  │
-│  │ • /sitemap.xml     │  └─────────────────────┘  └─────────┬──────────┘  │
-│  │ • /llms.txt        │                                     │             │
-│  └─────────┬──────────┘                                     │             │
-│            └───────────────────────┬────────────────────────┘             │
-│                                    ▼                                      │
-│                  ┌───────────────────────────────────┐                    │
-│                  │ Mongoose ODM (MongoDB Atlas)      │                    │
-│                  │ + Local Persistent Fallback Store │                    │
-│                  └───────────────────────────────────┘                    │
-└───────────────────────────────────────────────────────────────────────────┘
+                    SMA ARCADE
+                         |
+              React + TypeScript Frontend
+                         |
+          +--------------+--------------+
+          |              |              |
+       Home Portal    Game Stage    Admin Console
+          |              |              |
+          +--------------+--------------+
+                         |
+                    REST API
+                         |
+                Node.js + Express
+                         |
+          +--------------+--------------+
+          |              |              |
+      Game APIs     Category APIs    Ad APIs
+          |              |              |
+          +--------------+--------------+
+                         |
+                   Mongoose ODM
+                         |
+                   MongoDB Atlas
 ```
 
-### Data Model & State
+### Main Application Modules
 
-- **Game**: `title`, `slug`, `categoryId`, `description`, `sourceType` (`builtin` or `embed`), `builtinKey` / `embedUrl`, `thumbnailUrl`, `controlsHint`, `featured`, `isActive`, `playCount`, `seoKeywords`, timestamps.
-- **Category**: `name`, `slug`, `description`, `sortOrder`.
-- **Advertisement**: `title`, `format` (`image` | `video` | `html`), `mediaUrl`, `htmlSnippet`, `targetUrl`, `placementNote`, `priority`, `isActive`, `impressions`, `clicks`.
-- **AdminConfig**: Stores the server-side `scrypt` admin credential hash when claimed via first-run setup (overridden automatically whenever `ADMIN_PASSCODE` is defined in environment secrets).
+| Module      | Responsibility                                    |
+| ----------- | ------------------------------------------------- |
+| PortalView  | Game discovery, search, categories and game cards |
+| GameStage   | Game embedding, fullscreen and game controls      |
+| Navbar      | Navigation and category selection                 |
+| AdminPanel  | Administrative content management                 |
+| AsideAds    | Advertisement rendering and tracking              |
+| Express API | Backend routes and business logic                 |
+| MongoDB     | Persistent application data                       |
 
-### Interactive Component & State Mapping
+---
 
-- **Catalog Filtering & Search**: Category tabs and search inputs query/filter the active games list in real time and update URL parameters for shareable deep links.
-- **Game Player Stage**: Clicking any game card mounts either the corresponding HTML5 Canvas game engine (managing animation frames, keyboard/touch listeners, upgrade currency, and clean teardown on exit) or a sandboxed `<iframe>` for admin-embedded external games, incrementing play counts via non-blocking API calls.
-- **Aside Advertisement Controller**: Fetches active ads ordered by priority, rotates multiple active slots smoothly or lets users cycle sponsor spotlights, tracks impressions/clicks, and isolates custom HTML/AdSense scripts inside a sandboxed iframe.
-- **Admin CRUD Forms**: Validate URLs (`http:` / `https:` only), sanitize fields before submission, display inline validation errors, and immediately refresh both the admin table and public catalog state on save.
+## 🗃️ Database Structure
 
-### Security & SEO Safeguards
+The application uses Mongoose schemas to organize its data.
 
-- **Admin Isolation & Credential Hygiene**: Database secrets (`MONGODB_URI`) and `ADMIN_PASSCODE` remain strictly on the Node.js server via `process.env`; all admin mutations require a verified HMAC-signed Bearer token with rate-limited login and strict `http:`/`https:` URL validation (blocking `javascript:` or `data:` payloads and NoSQL operator injection).
-- **Iframe & Ad Sandboxing**: External embedded games and custom HTML/AdSense ads run inside restricted `<iframe>` sandboxes so third-party scripts cannot read parent window state or admin session memory.
-- **Search Engine Discoverability**: Express dynamically generates `/robots.txt` (permitting major search engine crawlers like Googlebot and Bingbot), `/sitemap.xml` (dynamically reflecting every active game and category), `/llms.txt` (concise machine-readable game catalog summary), and per-route OpenGraph + Schema.org `VideoGame` JSON-LD metadata.
+### Game
+
+Stores gaming catalog information, including:
+
+- Title
+- Slug
+- Category reference
+- Description
+- Source type
+- Built-in game key or embed URL
+- Thumbnail URL
+- Controls information
+- Featured status
+- Active status
+- Play count
+- SEO keywords
+- Timestamps
+
+### Category
+
+Stores:
+
+- Category name
+- Unique slug
+- Description
+- Sort order
+
+### Advertisement
+
+Stores:
+
+- Advertisement title
+- Sponsor name
+- Advertisement format
+- Media URL
+- Custom HTML snippet
+- Destination URL
+- CTA label
+- Placement priority
+- Active status
+- Impression count
+- Click count
+
+### Admin Configuration
+
+Stores the administrator credential configuration used by the authentication system.
+
+---
+
+## 🔄 Database Initialization & Persistence
+
+SMA Arcade uses MongoDB Atlas as its primary production database.
+
+The application supports two operating modes:
+
+**1. MongoDB Mode**
+
+- Connects using the MongoDB connection string.
+- Reads the actual database catalog.
+- Persists administrative changes.
+- Preserves existing game records.
+- Does not automatically populate demo games.
+
+**2. Local Development Fallback**
+
+- Uses a server-side persistent JSON store when MongoDB is not configured.
+- Intended for local development.
+- Production deployment requires MongoDB.
+
+The automatic game-seeding mechanism has been removed so that the game catalog is controlled through database records and the Admin Console.
+
+---
+
+## 🔐 Authentication & Security Design
+
+Administrator authentication is handled by the backend.
+
+Security measures include:
+
+- Server-side password verification.
+- Cryptographic password hashing.
+- HMAC-signed bearer authentication tokens.
+- Protected admin routes.
+- Rate-limited login operations.
+- URL protocol validation.
+- Sandboxed third-party game embeds.
+- Isolated advertisement HTML execution.
+
+Sensitive credentials must never be exposed in frontend environment variables or committed to the repository.
+
+---
+
+## ⚙️ Installation & Setup
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js (LTS recommended)
+- npm
+- MongoDB Atlas account
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+```bash
+cd sma-arcade
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+If your repository uses separate frontend and backend package directories, install dependencies in the respective application directories according to their package.json files.
+
+### 3. Configure Environment Variables
+
+Configure the backend environment variables.
+
+```env
+PORT=5000
+
+MONGODB_URI=your_mongodb_atlas_connection_string
+
+ADMIN_PASSCODE=your_secure_admin_passcode
+```
+
+**Environment variables:**
+
+| Variable       | Purpose                                    |
+| -------------- | ------------------------------------------ |
+| PORT           | Backend server port                        |
+| MONGODB_URI    | MongoDB Atlas connection                   |
+| ADMIN_PASSCODE | Optional configured administrator passcode |
+
+Keep actual credentials private. Never commit `.env` files.
+
+### 4. Start the Application
+
+Run the development commands defined in the project's package.json files.
+
+For a standard Vite frontend:
+
+```bash
+npm run dev
+```
+
+For the Express backend, use its configured development script.
+
+### 5. Production Build
+
+Build the frontend using:
+
+```bash
+npm run build
+```
+
+Start the backend using its configured production start script.
+
+Make sure MongoDB Atlas is accessible from the production environment before deployment.
+
+---
+
+## 🌍 Deployment
+
+The application can be deployed using platforms that support Node.js applications and frontend static assets.
+
+Deployment considerations:
+
+- Configure MongoDB Atlas network access.
+- Add production environment variables.
+- Ensure the backend is configured for production.
+- Configure frontend-to-backend API routing.
+- Use HTTPS.
+- Verify admin authentication.
+- Test game embed permissions.
+- Verify database persistence after deployment.
+
+---
+
+## 📈 Future Improvements
+
+Potential areas for future development:
+
+- Advanced gaming analytics.
+- Game ratings and reviews.
+- Personalized game recommendations.
+- Advanced advertisement analytics.
+- Additional game integrations.
+- Performance monitoring.
+- Expanded mobile gaming experience.
+
+---
+
+## 👨‍💻 Developer
+
+**Syed Muneeb**
+
+Full Stack Developer | MERN Stack | Java & Spring Boot
+
+**Organization:** SMA Technology
+
+- Portfolio: https://syedmuneeb.tech
+- GitHub: https://github.com/SyedMuneeb40
+- LinkedIn: https://linkedin.com/in/syed-muneeb-dev
+
+---
+
+## 📄 License
+
+Add your chosen open-source license before publishing this repository. Third-party embedded games and advertising materials remain subject to their respective owners' licensing and usage terms.
+
+---
+
+**SMA Arcade — Discover. Play. Enjoy.** 🎮
+
+Built with React, Node.js, Express, and MongoDB.
