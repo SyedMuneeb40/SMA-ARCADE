@@ -81,7 +81,7 @@
       "controlsHint": "WASD + MOUSE",
       "featured": false,
       "isActive": true,
-      "playCount": 0,
+      "playCount": 9,
       "seoKeywords": "racing,car,road",
       "createdAt": "2026-12-13T09:11:27.737Z",
       "updatedAt": "2026-12-13T09:11:27.737Z"
@@ -299,7 +299,7 @@
       "ctaLabel": "Explore Hardware",
       "priority": 3,
       "isActive": true,
-      "impressions": 1259,
+      "impressions": 1269,
       "clicks": 84,
       "createdAt": "2026-12-13T07:05:02.704Z"
     },
@@ -314,7 +314,7 @@
       "ctaLabel": "Portfolio",
       "priority": 1,
       "isActive": true,
-      "impressions": 3,
+      "impressions": 13,
       "clicks": 1,
       "createdAt": "2026-12-13T15:26:23.527Z"
     },
@@ -329,7 +329,7 @@
       "ctaLabel": "Visit Gig",
       "priority": 1,
       "isActive": true,
-      "impressions": 2,
+      "impressions": 12,
       "clicks": 0,
       "createdAt": "2026-12-13T15:41:03.960Z"
     }
